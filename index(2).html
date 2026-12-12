@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17365d">
+<title>Rekap Jumlah Pasien per Ruangan</title>
+<style>
+:root{--navy:#17365d;--blue:#245a81;--green:#19764f;--bg:#f2f5f8;--line:#d8e0e8;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#172334}
+header{background:linear-gradient(120deg,#17365d,#28658d);color:white;padding:22px 16px}
+.wrap{max-width:1400px;margin:auto;padding:0 14px}
+h1{font-size:clamp(22px,3vw,34px);margin:0}.sub{font-size:14px;color:#dbeafe;margin-top:7px}
+.note{margin:14px 0;padding:11px 13px;background:#fff7e6;border:1px solid #f0d28b;border-radius:9px;color:#754c00;font-size:13px;line-height:1.45}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 2px 7px #0f172a0a}
+.stat small{display:block;color:var(--muted);font-weight:bold;font-size:11px}.stat strong{display:block;font-size:32px;color:var(--navy);margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer}.bluebtn{background:#e5edf5;color:var(--navy)}.greenbtn{background:var(--green);color:white}.redbtn{background:#fee4e2;color:#a5221b}
+.floors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.floor{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #0f172a0a}
+.floorhead{background:var(--blue);color:white;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.floorhead h2{font-size:20px;margin:0}.floorhead b{font-size:13px}
+.group{padding:10px 12px 2px;border-bottom:1px solid #edf0f3}
+.group h3{margin:0 0 7px;color:#526477;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.roomrow{display:grid;grid-template-columns:minmax(0,1fr) 66px 116px;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid #f0f2f5}
+.roomrow:last-child{border-bottom:0}.roomname{font-size:14px;font-weight:600}.capacity{font-size:10px;color:var(--muted);display:block;margin-top:2px}
+.roomrow input{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:8px 5px;text-align:center;font-size:16px;font-weight:bold;color:var(--navy)}.discharge{display:flex;gap:4px;align-items:center}.discharge input{width:45px;font-size:14px;padding:8px 3px}.discharge button{padding:8px 6px;font-size:10px;background:#fee4e2;color:#a5221b;border-radius:7px}
+.roomrow input:focus{outline:2px solid #77a9d2;border-color:transparent}
+.floortotal{background:#e4f2e7;color:#155b3d;font-weight:bold;padding:13px 15px;display:flex;justify-content:space-between;font-size:15px}
+ .extra{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;margin:18px 0;box-shadow:0 2px 8px #0f172a0a}.extra h2{margin:0 0 12px;color:var(--navy);font-size:19px}.formgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.field label{display:block;font-size:12px;font-weight:bold;color:#475569;margin-bottom:5px}.field input,.field select{display:block;width:100%;min-width:0;min-height:42px;padding:10px;border:1px solid #94a3b8;border-radius:8px;font-size:14px;background:#fff;color:#172334;appearance:auto;-webkit-appearance:menulist}.formgrid button{align-self:end}.record{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #edf0f3;font-size:13px}.record small{display:block;color:var(--muted);margin-top:3px}.record button{padding:6px 9px;font-size:11px}.empty{color:var(--muted);font-size:12px;padding:8px 0}.loglist{margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:900px){.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}}
+@media(max-width:900px){.floors{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.roomrow{grid-template-columns:minmax(0,1fr) 58px 106px;gap:5px}.roomname{font-size:12px}.capacity{font-size:9px}}@media print{body{background:white}.actions,.note{display:none!important}.floors{grid-template-columns:repeat(3,1fr);gap:7px}.floor{box-shadow:none;break-inside:avoid}.roomrow{padding:4px 0;grid-template-columns:minmax(0,1fr) 42px 88px;gap:3px}.roomrow input{border:0;padding:2px;font-size:11px}.discharge button{display:none}.discharge input{border:0;padding:2px;font-size:10px}.floorhead{padding:9px}.group{padding:6px 8px 1px}.summary{margin:8px 0}.stat{padding:8px}.stat strong{font-size:23px}header{padding:12px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>REKAP JUMLAH PASIEN BERDASARKAN LANTAI</h1><div class="sub">RSU Saraswati Cikampek • Input jumlah pasien per ruangan</div></div></header>
+<main class="wrap">
+<div class="note"><b>Catatan:</b> Isi jumlah pasien pada setiap ruangan. Jika ada pasien pulang, masukkan jumlahnya pada kolom <b>Pulang</b> lalu tekan tombol <b>Proses</b>. Jumlah pasien ruangan, total lantai, dan total seluruh lantai akan langsung berkurang otomatis. Setiap pasien pulang dicatat bersama nama ruangannya. Ada juga formulir catatan diet khusus per bed. Data disimpan di browser/perangkat ini. Untuk uji coba gunakan data fiktif; jangan masukkan identitas pasien asli ke prototipe lokal.</div>
+<section class="summary">
+<div class="stat"><small>TOTAL SELURUH PASIEN</small><strong id="grand">0</strong><span>Semua lantai</span></div>
+<div class="stat"><small>TOTAL PASIEN LANTAI 2</small><strong id="sum2">0</strong><span>Jumlah seluruh ruangan</span></div>
+<div class="stat"><small>TOTAL PASIEN LANTAI 3</small><strong id="sum3">0</strong><span>Jumlah seluruh ruangan</span></div>
+<div class="stat"><small>TOTAL PASIEN LANTAI 4</small><strong id="sum4">0</strong><span>Jumlah seluruh ruangan</span></div>
+</section>
+<div class="actions">
+<button class="greenbtn" onclick="window.print()">Cetak / Simpan PDF</button>
+<button class="bluebtn" onclick="exportCSV()">Unduh Excel (CSV)</button>
+<button class="bluebtn" onclick="resetCounts()">Kosongkan semua angka</button>
+</div>
+<section class="floors" id="floors"></section>
+<section class="extra">
+<h2>Input Diet Pasien Khusus</h2>
+<form id="dietForm" class="formgrid">
+<div class="field"><label for="dietFloor">Lantai</label><select id="dietFloor"><option value="2">Lantai 2</option><option value="3">Lantai 3</option><option value="4">Lantai 4</option></select></div>
+<div class="field"><label for="dietRoom">Ruangan</label><select id="dietRoom"></select></div>
+<div class="field"><label for="dietBed">Nomor bed</label><input id="dietBed" placeholder="Contoh: Bed 3" required maxlength="20"></div>
+<div class="field"><label for="dietName">Nama / kode pasien</label><input id="dietName" placeholder="Contoh: Pasien A (demo)" required maxlength="50"></div>
+<div class="field"><label for="dietType">Diet khusus</label><input id="dietType" placeholder="Contoh: Bubur" required maxlength="80"></div>
+<button class="greenbtn" type="submit">Simpan catatan diet</button>
+</form>
+<div class="help">Catatan diet tidak mengubah jumlah pasien. Contoh: Lantai 3 • Teratai 1 • Bed 3 • Pasien A • Diet bubur.</div>
+<div id="dietRecords" class="loglist"></div>
+</section>
+<section class="extra">
+<h2>Catatan Pasien Pulang</h2>
+<div class="help">Riwayat ini mencatat lantai, ruangan, jumlah pasien pulang, dan waktu proses.</div>
+<div id="dischargeRecords" class="loglist"></div>
+</section>
+</main><footer>Rekap jumlah pasien • Tidak mengumpulkan nama, nomor MR, atau nomor bed</footer>
+<script>
+const rooms={
+2:[
+["VIP",["Anggrek 1","Anggrek 2","Anggrek 3","Anggrek 4","Anggrek 5","Anggrek 6"]],
+["Kelas I",["Mawar 1","Mawar 2","Mawar 3","Mawar 4","Mawar 5","Mawar 6","Mawar 7","Mawar 8","Mawar 9","Mawar 10","Mawar 11","Mawar 12","Mawar 13"]],
+["Kelas II",["Lily 1 (Anak)","Lily 2 (Anak)"]],
+["Intensive Unit",["ICU","PICU"]]
+],
+3:[
+["Kelas I",["Mawar 14","Mawar 15","Mawar 16"]],
+["Kelas II",["Lily 3","Lily 4","Lily 5"]],
+["Kelas III",["Teratai 1","Teratai 2"]],
+["Isolasi",["Isolasi 1","Isolasi 2"]],
+["Intensive Unit",["NICU"]],
+["Perinatologi",["Perinatologi"]]
+],
+4:[
+["VIP",["Anggrek 7"]],
+["Kelas I",["Mawar 17","Mawar 18","Mawar 19","Mawar 20","Mawar 21","Mawar 22"]],
+["Kelas III",["Teratai 3","Teratai 4","Teratai 5","Teratai 6","Teratai 7","Teratai 8"]],
+["Isolasi",["Isolasi 3"]]
+]};
+const capacities={"Anggrek 1":1,"Anggrek 2":1,"Anggrek 3":1,"Anggrek 4":1,"Anggrek 5":1,"Anggrek 6":1,"Anggrek 7":1,
+"Mawar 1":2,"Mawar 2":2,"Mawar 3":1,"Mawar 4":1,"Mawar 5":1,"Mawar 6":2,"Mawar 7":2,
+"Mawar 8":1,"Mawar 9":1,"Mawar 10":1,"Mawar 11":1,"Mawar 12":1,"Mawar 13":1,
+"Mawar 14":1,"Mawar 15":1,"Mawar 16":1,"Mawar 17":1,"Mawar 18":1,"Mawar 19":2,"Mawar 20":2,"Mawar 21":2,"Mawar 22":1,
+"Lily 1 (Anak)":3,"Lily 2 (Anak)":3,"Lily 3":4,"Lily 4":4,"Lily 5":4,
+"Teratai 1":4,"Teratai 3":4,"Teratai 4":4,"Teratai 5":4,"Teratai 6":4,"Teratai 7":4,"Teratai 8":4,
+"ICU":7,"PICU":3,"NICU":1,"Perinatologi":2,"Isolasi 1":5,"Isolasi 2":4,"Isolasi 3":2};
+let counts={};try{counts=JSON.parse(localStorage.getItem("rekapJumlahPasienRuangan")||"{}")}catch(e){counts={}}
+let dischargeLog=[];try{dischargeLog=JSON.parse(localStorage.getItem("rekapRiwayatPulang")||"[]")}catch(e){dischargeLog=[]}
+let dietNotes=[];try{dietNotes=JSON.parse(localStorage.getItem("rekapDietKhusus")||"[]")}catch(e){dietNotes=[]}
+const $=id=>document.getElementById(id);
+const roomKey=(floor,name)=>`L${floor}|${name}`;
+function getRoomCount(floor,name){const key=roomKey(floor,name);if(counts[key]!==undefined)return Math.max(0,parseInt(counts[key],10)||0);return Math.max(0,parseInt(counts[name]??0,10)||0)}
+function populateDietRooms(){let f=+$("dietFloor").value,sel=$("dietRoom");sel.innerHTML="";rooms[f].forEach(([unit,names])=>names.forEach(name=>{let o=document.createElement("option");o.value=name;o.textContent=name+" ("+unit+")";sel.append(o)}))}
+$("dietFloor").addEventListener("change",populateDietRooms);
+$("dietForm").addEventListener("submit",e=>{e.preventDefault();dietNotes.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2),floor:+$("dietFloor").value,room:$("dietRoom").value,bed:$("dietBed").value.trim(),patient:$("dietName").value.trim(),diet:$("dietType").value.trim(),time:new Date().toLocaleString("id-ID")});localStorage.setItem("rekapDietKhusus",JSON.stringify(dietNotes));$("dietForm").reset();populateDietRooms();renderDietNotes()});
+function renderDietNotes(){let box=$("dietRecords");box.innerHTML="<h3>Daftar Diet Khusus</h3>";if(!dietNotes.length){box.innerHTML+='<div class="empty">Belum ada catatan diet khusus.</div>';return}dietNotes.forEach(n=>{let r=document.createElement("div");r.className="record";let d=document.createElement("div");d.innerHTML="";let strong=document.createElement("b");strong.textContent=`Lantai ${n.floor} • ${n.room} • ${n.bed}`;let small=document.createElement("small");small.textContent=`${n.patient} — Diet: ${n.diet} • ${n.time}`;d.append(strong,small);let b=document.createElement("button");b.className="redbtn";b.textContent="Hapus";b.onclick=()=>{if(confirm("Hapus catatan diet ini?")){dietNotes=dietNotes.filter(x=>x.id!==n.id);localStorage.setItem("rekapDietKhusus",JSON.stringify(dietNotes));renderDietNotes()}};r.append(d,b);box.append(r)})}
+function renderDischargeLog(){let box=$("dischargeRecords");box.innerHTML="";if(!dischargeLog.length){box.innerHTML='<div class="empty">Belum ada pasien pulang yang dicatat.</div>';return}dischargeLog.forEach(n=>{let r=document.createElement("div");r.className="record";let d=document.createElement("div");let b=document.createElement("b");b.textContent=`Lantai ${n.floor} • ${n.room}`;let sm=document.createElement("small");sm.textContent=`${n.qty} pasien pulang • ${n.time}`;d.append(b,sm);let del=document.createElement("button");del.className="redbtn";del.textContent="Hapus catatan";del.onclick=()=>{if(confirm("Hapus riwayat ini? Catatan riwayat saja yang dihapus; jumlah pasien tidak berubah.")){dischargeLog=dischargeLog.filter(x=>x.id!==n.id);localStorage.setItem("rekapRiwayatPulang",JSON.stringify(dischargeLog));renderDischargeLog()}};r.append(d,del);box.append(r)})}
+function render(){
+ const root=$("floors");root.innerHTML="";let grand=0;
+ [2,3,4].forEach(f=>{
+  let total=0,card=document.createElement("article");card.className="floor";
+  let head=document.createElement("div");head.className="floorhead";head.innerHTML=`<h2>LANTAI ${f}</h2><b id="floorhead${f}">0 PASIEN</b>`;card.append(head);
+  rooms[f].forEach(([unit,names])=>{
+   let group=document.createElement("div");group.className="group";let h=document.createElement("h3");h.textContent=unit+"  •  Jumlah pasien | Pulang";group.append(h);
+   names.forEach(name=>{
+    let value=getRoomCount(f,name);total+=value;
+    let row=document.createElement("div");row.className="roomrow";
+    let label=document.createElement("div");label.className="roomname";label.textContent=name;
+    let cap=document.createElement("span");cap.className="capacity";cap.textContent=`Kapasitas ${capacities[name]||"—"} TT`;label.append(cap);
+    let input=document.createElement("input");input.type="number";input.min="0";input.step="1";input.inputMode="numeric";input.setAttribute("aria-label",`Jumlah pasien ${name}`);input.value=value;input.placeholder="0";
+    input.addEventListener("change",()=>{let v=Math.max(0,Math.floor(Number(input.value)||0));counts[roomKey(f,name)]=v;input.value=v;localStorage.setItem("rekapJumlahPasienRuangan",JSON.stringify(counts));updateTotals()});
+    let discharge=document.createElement("div");discharge.className="discharge";
+    let out=document.createElement("input");out.type="number";out.min="1";out.step="1";out.inputMode="numeric";out.placeholder="0";out.title="Jumlah pasien pulang";
+    let btn=document.createElement("button");btn.type="button";btn.textContent="Proses";btn.title="Kurangi jumlah pasien karena pulang";
+    btn.addEventListener("click",()=>{let n=Math.floor(Number(out.value)||0);let current=getRoomCount(f,name);if(n<1){alert("Masukkan jumlah pasien pulang terlebih dahulu.");return}if(n>current){alert(`Jumlah pasien pulang (${n}) melebihi jumlah pasien saat ini (${current}) di ${name}.`);return}counts[roomKey(f,name)]=current-n;localStorage.setItem("rekapJumlahPasienRuangan",JSON.stringify(counts));dischargeLog.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2),floor:f,room:name,qty:n,time:new Date().toLocaleString("id-ID")});localStorage.setItem("rekapRiwayatPulang",JSON.stringify(dischargeLog));input.value=getRoomCount(f,name);out.value="";updateTotals();renderDischargeLog();});
+    discharge.append(out,btn);
+    row.append(label,input,discharge);group.append(row);
+   });
+   card.append(group);
+  });
+  let foot=document.createElement("div");foot.className="floortotal";foot.innerHTML=`<span>TOTAL PASIEN LANTAI ${f}</span><span id="total${f}">${total} PASIEN</span>`;card.append(foot);root.append(card);grand+=total;
+ });
+ updateTotals();
+}
+function updateTotals(){let grand=0;[2,3,4].forEach(f=>{let total=rooms[f].reduce((s,g)=>s+g[1].reduce((a,n)=>a+getRoomCount(f,n),0),0);$("sum"+f).textContent=total;$("total"+f).textContent=total+" PASIEN";$("floorhead"+f).textContent=total+" PASIEN";grand+=total});$("grand").textContent=grand}
+function resetCounts(){if(confirm("Kosongkan seluruh jumlah pasien?")){counts={};localStorage.removeItem("rekapJumlahPasienRuangan");render()}}
+function exportCSV(){let rows=[["Lantai","Unit","Ruangan","Jumlah Pasien"]];[2,3,4].forEach(f=>rooms[f].forEach(([unit,names])=>names.forEach(n=>rows.push([f,unit,n,getRoomCount(f,n)]))));let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="rekap-jumlah-pasien-per-ruangan.csv";a.click();URL.revokeObjectURL(a.href)}
+populateDietRooms();
+renderDietNotes();
+renderDischargeLog();
+render();
+</script></body></html>
