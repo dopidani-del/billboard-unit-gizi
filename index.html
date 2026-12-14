@@ -277,6 +277,25 @@ function renderNewPatientRecords(){
     sm.textContent = `Bed ${n.bed} • ${n.patient_label} • ${new Date(n.admitted_at).toLocaleString('id-ID')}`;
 
     d.append(b,sm);
+    const del = document.createElement('button');
+    del.className = 'redbtn';
+    del.textContent = 'Hapus';
+    del.onclick = async () => {
+      if (!confirm('Hapus catatan pasien baru ini untuk semua pegawai?')) return;
+
+      const { error } = await sbClient
+        .from('new_patients')
+        .delete()
+        .eq('id', n.id);
+
+      if (error) {
+         alert('Gagal menghapus: ' + error.message);
+      } else {
+        await loadAll();
+      }
+};
+
+d.append(del);
     r.append(d);
     box.append(r);
   });
