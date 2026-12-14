@@ -294,7 +294,30 @@ document.querySelectorAll('.floor-tab').forEach(tab=>{
     render();
   });
 });
-function updateTotals(){let grand=0;[2,3,4].forEach(f=>{let total=rooms[f].reduce((s,g)=>s+g[1].reduce((a,n)=>a+getRoomCount(f,n),0),0);$('sum'+f).textContent=total;$('total'+f).textContent=total+' PASIEN';$('floorhead'+f).textContent=total+' PASIEN';grand+=total;});$('grand').textContent=grand;}
+function updateTotals(){
+  let grand=0;
+
+  [2,3,4].forEach(f=>{
+    let total=rooms[f].reduce(
+      (s,g)=>s+g[1].reduce(
+        (a,n)=>a+getRoomCount(f,n),0
+      ),0
+    );
+
+    const sum=$('sum'+f);
+    const totalEl=$('total'+f);
+    const head=$('floorhead'+f);
+
+    if(sum) sum.textContent=total;
+    if(totalEl) totalEl.textContent=total+' PASIEN';
+    if(head) head.textContent=total+' PASIEN';
+
+    grand+=total;
+  });
+
+  const grandEl=$('grand');
+  if(grandEl) grandEl.textContent=grand;
+}
 async function resetCounts(){if(!confirm('Kosongkan seluruh jumlah pasien untuk semua pegawai?'))return;try{for(const f of [2,3,4])for(const [u,names] of rooms[f])for(const name of names)await saveCount(f,name,0);render();setStatus('Semua angka berhasil dikosongkan.');}catch(err){alert('Reset gagal: '+err.message);}}
 function startRealtime(){
   sbClient.channel('billboard-gizi-live')
