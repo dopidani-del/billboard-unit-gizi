@@ -357,21 +357,29 @@ async function showBrowserNotification(title, message) {
   }
 }
 
-
+  
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(async (registration) => {
-      console.log('Service Worker aktif');
+      alert('Service Worker berhasil didaftarkan.');
+
+      await navigator.serviceWorker.ready;
+
+      alert('Service Worker sudah aktif.');
 
       if (Notification.permission === 'granted') {
         await registration.showNotification('TES BILLBOARD GIZI', {
-          body: 'Jika pesan ini muncul, notifikasi HP berhasil!',
-          tag: 'tes-billboard'
+          body: 'Tes notifikasi dari Redmi 13C'
         });
+      } else {
+        alert('Izin notifikasi belum diberikan.');
       }
     })
-    .catch(error => console.error('Service Worker gagal:', error));
+    .catch(error => {
+      alert('Service Worker gagal: ' + error.message);
+    });
 }
+
 
 
 function startRealtime(){
