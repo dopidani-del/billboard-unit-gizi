@@ -340,6 +340,19 @@ function updateTotals(){
 async function resetCounts(){if(!confirm('Kosongkan seluruh jumlah pasien untuk semua pegawai?'))return;try{for(const f of [2,3,4])for(const [u,names] of rooms[f])for(const name of names)await saveCount(f,name,0);render();setStatus('Semua angka berhasil dikosongkan.');}catch(err){alert('Reset gagal: '+err.message);}}
 
 async function showBrowserNotification(title, message) {
+  if (!('Notification' in window)) {
+  alert('Browser tidak mendukung notifikasi.');
+  return;
+}
+
+if (Notification.permission === 'default') {
+  await Notification.requestPermission();
+}
+
+if (Notification.permission !== 'granted') {
+  alert('Izin notifikasi belum diberikan.');
+  return;
+}
   try {
     if (!('Notification' in window)) return;
     if (Notification.permission !== 'granted') return;
