@@ -357,9 +357,19 @@ async function showBrowserNotification(title, message) {
   }
 }
 
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
-    .then(() => console.log('Service Worker aktif'))
+    .then(async (registration) => {
+      console.log('Service Worker aktif');
+
+      if (Notification.permission === 'granted') {
+        await registration.showNotification('TES BILLBOARD GIZI', {
+          body: 'Jika pesan ini muncul, notifikasi HP berhasil!',
+          tag: 'tes-billboard'
+        });
+      }
+    })
     .catch(error => console.error('Service Worker gagal:', error));
 }
 
